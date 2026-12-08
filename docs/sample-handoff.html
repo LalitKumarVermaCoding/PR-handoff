@@ -1,0 +1,178 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Handoff PR #42 — PAY-311 Add partial refunds and currency-safe amounts</title><style>
+:root{--bg:#fff;--fg:#172b4d;--mut:#5e6c84;--line:#dfe1e6;--add:#e3fcef;--addfg:#006644;--rem:#ffebe6;--remfg:#bf2600;--warn:#fff7d6;--card:#f7f8f9}
+*{box-sizing:border-box}body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);margin:0}
+main{max-width:1100px;margin:0 auto;padding:32px 24px 80px}h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:15px;margin:24px 0 8px}code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);padding:1px 4px;border-radius:3px}
+.meta{color:var(--mut)}.meta b{color:var(--fg)}.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:var(--card);border:1px solid var(--line)}
+.ADD{background:var(--add);color:var(--addfg)}.DELETE{background:var(--rem);color:var(--remfg)}.MODIFY{background:#deebff;color:#0747a6}.MOVE,.COPY{background:#eae6ff;color:#403294}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}th{color:var(--mut);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums}.callout{background:var(--card);border-left:4px solid #0052cc;padding:12px 14px;border-radius:4px}
+.warn{background:var(--warn);border-left-color:#ff991f}.ok{border-left-color:#36b37e}
+pre{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px;overflow:auto;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:6px 0}
+.diff{padding:0}.diff div{padding:0 10px;white-space:pre}.diff .a{background:var(--add)}.diff .r{background:var(--rem)}.diff .h{color:var(--mut);background:#f4f5f7}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three h4{margin:6px 0 0;font-size:12px;color:var(--mut)}
+details{margin:8px 0}summary{cursor:pointer;color:#0052cc}.file{border:1px solid var(--line);border-radius:6px;padding:4px 16px 12px;margin:14px 0}
+@media print{details{display:block}details>*{display:block}}
+</style></head><body><main><h1>PR #42: PAY-311 Add partial refunds and currency-safe amounts</h1><p class="meta"><a href="http://localhost:7990/projects/PAY/repos/payments-service/pull-requests/42">http://localhost:7990/projects/PAY/repos/payments-service/pull-requests/42</a><br><b>PAY/payments-service</b> · <code>feature/PAY-311-refunds</code> → <code>main</code> · by <b>Priya Nair</b> · OPEN · updated 2026-12-08T09:00:15+00:00<br>Reviewers: Wei Ming Tan (unapproved), Arun Kumar (needs_work)<br>PR head <code>c0ffee11223</code> · target <code>7f3e2d1c0b9</code> · base <code>1a2b3c4d5e6</code> · explained by <code>heuristic</code></p><h2>What the author is trying to do</h2><div class="callout"><p>PAY-311 Add partial refunds and currency-safe amounts — Adds `PaymentService.refund()` so ops can refund part of a charge without the admin console.</p><ul><li>2 file(s) added: <code>currency.py</code>, <code>test_currency.py</code></li><li>3 file(s) modified: <code>app.yaml</code>, <code>service.py</code>, <code>validators.py</code></li><li>1 file(s) deleted: <code>legacy_export.py</code></li><li>1 file(s) moved/renamed: <code>getting-started.md</code></li><li>New code units: <code>luhn_ok</code>, <code>refund</code>, <code>test_jpy_has_no_decimals</code>, <code>test_sgd</code>, <code>test_unknown_currency</code>, <code>to_minor_units</code></li><li>Removed code units: <code>export_csv</code></li></ul></div><h2>Merge status</h2><div class="callout warn"><b>Conflicted</b> — 2 file(s) conflict with <code>main</code>. <a href="#conflicts">See conflicts</a>.</div><ul><li>Requires 1 more approval</li></ul><h2>Risks to check</h2><ul><li>Merge conflicts in 2 file(s) — PR cannot merge cleanly into <code>main</code>.</li><li>Merge check: Requires 1 more approval</li><li>Configuration files changed — confirm values per environment.</li><li>Files are deleted — search for remaining references.</li></ul><h2>Files changed</h2><p class='meta'>7 files · +53 / −17</p><table><tr><th>File</th><th>Change</th><th class='num'>+</th><th class='num'>−</th><th>Conflict</th></tr><tr><td><a href='#f-config-app-yaml'><code>config/app.yaml</code></a></td><td><span class='pill MODIFY'>Modified</span></td><td class='num'>2</td><td class='num'>2</td><td>⚠</td></tr><tr><td><a href='#f-docs-getting-started-md'><code>docs/getting-started.md</code></a> <span class='meta'>← docs/setup.md</span></td><td><span class='pill MOVE'>Renamed</span></td><td class='num'>2</td><td class='num'>1</td><td></td></tr><tr><td><a href='#f-src-payments-currency-py'><code>src/payments/currency.py</code></a></td><td><span class='pill ADD'>Added</span></td><td class='num'>12</td><td class='num'>0</td><td></td></tr><tr><td><a href='#f-src-payments-legacy-export-py'><code>src/payments/legacy_export.py</code></a></td><td><span class='pill DELETE'>Deleted</span></td><td class='num'>0</td><td class='num'>8</td><td></td></tr><tr><td><a href='#f-src-payments-service-py'><code>src/payments/service.py</code></a></td><td><span class='pill MODIFY'>Modified</span></td><td class='num'>12</td><td class='num'>4</td><td>⚠</td></tr><tr><td><a href='#f-src-payments-validators-py'><code>src/payments/validators.py</code></a></td><td><span class='pill MODIFY'>Modified</span></td><td class='num'>9</td><td class='num'>2</td><td></td></tr><tr><td><a href='#f-tests-test-currency-py'><code>tests/test_currency.py</code></a></td><td><span class='pill ADD'>Added</span></td><td class='num'>16</td><td class='num'>0</td><td></td></tr></table><h2>Commits</h2><ul><li><code>c0ffee11223</code> Enable refunds flag, bump gateway timeout <span class='meta'>— Priya Nair</span></li><li><code>02ffee11223</code> Convert amounts to minor units; add refund() <span class='meta'>— Priya Nair</span></li><li><code>01ffee11223</code> Add Luhn check to card validation <span class='meta'>— Priya Nair</span></li><li><code>00ffee11223</code> Remove unused legacy CSV exporter <span class='meta'>— Priya Nair</span></li></ul><h2 id="conflicts">Conflicts</h2><p class="meta">Target = current <code>main</code> · PR = <code>feature/PAY-311-refunds</code> · Base = common ancestor</p><div class="file"><h3>⚠ <code>config/app.yaml</code></h3><p>1 conflicting region(s): the target branch and this PR changed the same lines differently.</p><div class="callout warn"><b>What to do:</b> Region 1 (base line 4): <code>main</code> now has <code>timeout_seconds: 60</code>, the PR wants <code>timeout_seconds: 45</code>. The author must rebase/merge and pick one side or combine both.</div><p><b>Region 1</b> <span class='meta'>base line 4 · target line 4 · PR line 4</span></p><div class="three"><div><h4>Base (before)</h4><pre>  timeout_seconds: 30</pre></div><div><h4>Target main has</h4><pre>  timeout_seconds: 60</pre></div><div><h4>PR wants</h4><pre>  timeout_seconds: 45</pre></div></div><details><summary>Merged file with conflict markers</summary><pre>service: payments
+gateway:
+  url: https://gateway.internal
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; target branch
+  timeout_seconds: 60
+||||||| common ancestor
+  timeout_seconds: 30
+=======
+  timeout_seconds: 45
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; pull request
+features:
+  refunds: true
+</pre></details></div><div class="file"><h3>⚠ <code>src/payments/service.py</code></h3><p>1 conflicting region(s): the target branch and this PR changed the same lines differently.</p><div class="callout warn"><b>What to do:</b> Region 1 (base line 7): <code>main</code> now has <code>MAX_RETRIES = 5  # raised after INC-1042</code>, the PR wants <code>MAX_RETRIES = 4</code>. The author must rebase/merge and pick one side or combine both.</div><p><b>Region 1</b> <span class='meta'>base line 7 · target line 7 · PR line 8</span></p><div class="three"><div><h4>Base (before)</h4><pre>MAX_RETRIES = 3</pre></div><div><h4>Target main has</h4><pre>MAX_RETRIES = 5  # raised after INC-1042</pre></div><div><h4>PR wants</h4><pre>MAX_RETRIES = 4</pre></div></div><details><summary>Merged file with conflict markers</summary><pre>import logging
+
+from .currency import to_minor_units
+from .validators import validate_card
+
+log = logging.getLogger(__name__)
+
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; target branch
+MAX_RETRIES = 5  # raised after INC-1042
+||||||| common ancestor
+MAX_RETRIES = 3
+=======
+MAX_RETRIES = 4
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; pull request
+
+
+class PaymentService:
+    def __init__(self, gateway):
+        self.gateway = gateway
+
+    def charge(self, card, amount, currency=&quot;SGD&quot;):
+        validate_card(card)
+        minor = to_minor_units(amount, currency)
+        for attempt in range(MAX_RETRIES):
+            try:
+                return self.gateway.charge(card, minor, currency)
+            except TimeoutError:
+                log.warning(&quot;charge timeout, attempt %s/%s&quot;, attempt + 1, MAX_RETRIES)
+        raise RuntimeError(&quot;charge failed&quot;)
+
+    def refund(self, charge_id, amount, currency=&quot;SGD&quot;):
+        &quot;&quot;&quot;Refund part or all of a previous charge.&quot;&quot;&quot;
+        if amount &lt;= 0:
+            raise ValueError(&quot;refund amount must be positive&quot;)
+        return self.gateway.refund(charge_id, to_minor_units(amount, currency), currency)
+</pre></details></div><h2>File-by-file</h2><div class="file" id="f-config-app-yaml"><h3><span class="pill MODIFY">Modified</span> <code>config/app.yaml</code></h3><p>+2 / −2 lines in 2 places. Replaces <code>timeout_seconds: 30</code> with <code>timeout_seconds: 45</code>. Replaces <code>refunds: false</code> with <code>refunds: true</code>. ⚠ Conflicts with the target branch.</p><details open><summary>Replaced code</summary><p class='meta'>line 4 → 4</p><pre class='diff'><div class="r">-  timeout_seconds: 30</div><div class="a">+  timeout_seconds: 45</div></pre><p class='meta'>line 6 → 6</p><pre class='diff'><div class="r">-  refunds: false</div><div class="a">+  refunds: true</div></pre></details><details><summary>Diff</summary><pre class="diff"><div class="h">@@ -1,6 +1,6 @@ </div><div class=""> service: payments</div><div class=""> gateway:</div><div class="">   url: https://gateway.internal</div><div class="r">-  timeout_seconds: 30</div><div class="a">+  timeout_seconds: 45</div><div class=""> features:</div><div class="r">-  refunds: false</div><div class="a">+  refunds: true</div></pre></details><details><summary>Source — File after this PR</summary><pre>service: payments
+gateway:
+  url: https://gateway.internal
+  timeout_seconds: 45
+features:
+  refunds: true
+</pre></details></div><div class="file" id="f-docs-getting-started-md"><h3><span class="pill MOVE">Renamed</span> <code>docs/getting-started.md</code></h3><p class='meta'>from <code>docs/setup.md</code></p><p>Renamed/moved from <code>docs/setup.md</code>. +2 / −1 lines in 2 places. Replaces <code># Setup</code> with <code># Getting started</code>.</p><details open><summary>Replaced code</summary><p class='meta'>line 1 → 1</p><pre class='diff'><div class="r">-# Setup</div><div class="a">+# Getting started</div></pre></details><details><summary>Diff</summary><pre class="diff"><div class="h">@@ -1,3 +1,4 @@ </div><div class="r">-# Setup</div><div class="a">+# Getting started</div><div class=""> </div><div class=""> Run `make install` then `make run`.</div><div class="a">+Refunds are enabled with `features.refunds: true`.</div></pre></details><details><summary>Source — File after this PR</summary><pre># Getting started
+
+Run `make install` then `make run`.
+Refunds are enabled with `features.refunds: true`.
+</pre></details></div><div class="file" id="f-src-payments-currency-py"><h3><span class="pill ADD">Added</span> <code>src/payments/currency.py</code></h3><p>New file (12 lines). Defines <code>to_minor_units</code>.</p><details><summary>Diff</summary><pre class="diff"><div class="h">@@ -1,0 +1,12 @@ </div><div class="a">+from decimal import Decimal, ROUND_HALF_UP</div><div class="a">+</div><div class="a">+MINOR_UNITS = {&quot;SGD&quot;: 2, &quot;USD&quot;: 2, &quot;JPY&quot;: 0}</div><div class="a">+</div><div class="a">+</div><div class="a">+def to_minor_units(amount, currency):</div><div class="a">+    &quot;&quot;&quot;Convert 12.34 SGD -&gt; 1234 (integer cents) using banker-safe rounding.&quot;&quot;&quot;</div><div class="a">+    exp = MINOR_UNITS.get(currency.upper())</div><div class="a">+    if exp is None:</div><div class="a">+        raise ValueError(f&quot;unsupported currency {currency}&quot;)</div><div class="a">+    q = Decimal(str(amount)).quantize(Decimal(1).scaleb(-exp), rounding=ROUND_HALF_UP)</div><div class="a">+    return int(q.scaleb(exp))</div></pre></details><details><summary>Source — File after this PR</summary><pre>from decimal import Decimal, ROUND_HALF_UP
+
+MINOR_UNITS = {&quot;SGD&quot;: 2, &quot;USD&quot;: 2, &quot;JPY&quot;: 0}
+
+
+def to_minor_units(amount, currency):
+    &quot;&quot;&quot;Convert 12.34 SGD -&gt; 1234 (integer cents) using banker-safe rounding.&quot;&quot;&quot;
+    exp = MINOR_UNITS.get(currency.upper())
+    if exp is None:
+        raise ValueError(f&quot;unsupported currency {currency}&quot;)
+    q = Decimal(str(amount)).quantize(Decimal(1).scaleb(-exp), rounding=ROUND_HALF_UP)
+    return int(q.scaleb(exp))
+</pre></details></div><div class="file" id="f-src-payments-legacy-export-py"><h3><span class="pill DELETE">Deleted</span> <code>src/payments/legacy_export.py</code></h3><p>Deletes this file (8 lines). It contained <code>export_csv</code> — check nothing still calls these.</p><details><summary>Diff</summary><pre class="diff"><div class="h">@@ -1,8 +1,0 @@ </div><div class="r">-import csv</div><div class="r">-</div><div class="r">-</div><div class="r">-def export_csv(rows, path):</div><div class="r">-    with open(path, &quot;w&quot;) as fh:</div><div class="r">-        writer = csv.writer(fh)</div><div class="r">-        for row in rows:</div><div class="r">-            writer.writerow(row)</div></pre></details><details><summary>Source — Removed file (before)</summary><pre>import csv
+
+
+def export_csv(rows, path):
+    with open(path, &quot;w&quot;) as fh:
+        writer = csv.writer(fh)
+        for row in rows:
+            writer.writerow(row)
+</pre></details></div><div class="file" id="f-src-payments-service-py"><h3><span class="pill MODIFY">Modified</span> <code>src/payments/service.py</code></h3><p>+12 / −4 lines in 7 places. Adds <code>refund</code>. Edits <code>charge</code>. Replaces <code>MAX_RETRIES = 3</code> with <code>MAX_RETRIES = 4</code>. Replaces <code>def charge(self, card, amount):</code> with <code>def charge(self, card, amount, currency=&quot;SGD&quot;):</code>. Replaces <code>return self.gateway.charge(card, amount)</code> with <code>return self.gateway.charge(card, minor, currency)</code>. ⚠ Conflicts with the target branch.</p><details open><summary>Replaced code</summary><p class='meta'>line 7 → 8</p><pre class='diff'><div class="r">-MAX_RETRIES = 3</div><div class="a">+MAX_RETRIES = 4</div></pre><p class='meta'>line 14 → 15</p><pre class='diff'><div class="r">-    def charge(self, card, amount):</div><div class="a">+    def charge(self, card, amount, currency=&quot;SGD&quot;):</div></pre><p class='meta'>line 18 → 20</p><pre class='diff'><div class="r">-                return self.gateway.charge(card, amount)</div><div class="a">+                return self.gateway.charge(card, minor, currency)</div></pre><p class='meta'>line 20 → 22</p><pre class='diff'><div class="r">-                log.warning(&quot;charge timeout, attempt %s&quot;, attempt)</div><div class="a">+                log.warning(&quot;charge timeout, attempt %s/%s&quot;, attempt + 1, MAX_RETRIES)</div></pre></details><details><summary>Diff</summary><pre class="diff"><div class="h">@@ -1,21 +1,29 @@ </div><div class=""> import logging</div><div class=""> </div><div class="a">+from .currency import to_minor_units</div><div class=""> from .validators import validate_card</div><div class=""> </div><div class=""> log = logging.getLogger(__name__)</div><div class=""> </div><div class="r">-MAX_RETRIES = 3</div><div class="a">+MAX_RETRIES = 4</div><div class=""> </div><div class=""> </div><div class=""> class PaymentService:</div><div class="">     def __init__(self, gateway):</div><div class="">         self.gateway = gateway</div><div class=""> </div><div class="r">-    def charge(self, card, amount):</div><div class="a">+    def charge(self, card, amount, currency=&quot;SGD&quot;):</div><div class="">         validate_card(card)</div><div class="a">+        minor = to_minor_units(amount, currency)</div><div class="">         for attempt in range(MAX_RETRIES):</div><div class="">             try:</div><div class="r">-                return self.gateway.charge(card, amount)</div><div class="a">+                return self.gateway.charge(card, minor, currency)</div><div class="">             except TimeoutError:</div><div class="r">-                log.warning(&quot;charge timeout, attempt %s&quot;, attempt)</div><div class="a">+                log.warning(&quot;charge timeout, attempt %s/%s&quot;, attempt + 1, MAX_RETRIES)</div><div class="">         raise RuntimeError(&quot;charge failed&quot;)</div><div class="a">+</div><div class="a">+    def refund(self, charge_id, amount, currency=&quot;SGD&quot;):</div><div class="a">+        &quot;&quot;&quot;Refund part or all of a previous charge.&quot;&quot;&quot;</div><div class="a">+        if amount &lt;= 0:</div><div class="a">+            raise ValueError(&quot;refund amount must be positive&quot;)</div><div class="a">+        return self.gateway.refund(charge_id, to_minor_units(amount, currency), currency)</div></pre></details><details><summary>Source — File after this PR</summary><pre>import logging
+
+from .currency import to_minor_units
+from .validators import validate_card
+
+log = logging.getLogger(__name__)
+
+MAX_RETRIES = 4
+
+
+class PaymentService:
+    def __init__(self, gateway):
+        self.gateway = gateway
+
+    def charge(self, card, amount, currency=&quot;SGD&quot;):
+        validate_card(card)
+        minor = to_minor_units(amount, currency)
+        for attempt in range(MAX_RETRIES):
+            try:
+                return self.gateway.charge(card, minor, currency)
+            except TimeoutError:
+                log.warning(&quot;charge timeout, attempt %s/%s&quot;, attempt + 1, MAX_RETRIES)
+        raise RuntimeError(&quot;charge failed&quot;)
+
+    def refund(self, charge_id, amount, currency=&quot;SGD&quot;):
+        &quot;&quot;&quot;Refund part or all of a previous charge.&quot;&quot;&quot;
+        if amount &lt;= 0:
+            raise ValueError(&quot;refund amount must be positive&quot;)
+        return self.gateway.refund(charge_id, to_minor_units(amount, currency), currency)
+</pre></details></div><div class="file" id="f-src-payments-validators-py"><h3><span class="pill MODIFY">Modified</span> <code>src/payments/validators.py</code></h3><p>+9 / −2 lines in 2 places. Adds <code>luhn_ok</code>. Edits <code>validate_card</code>.</p><details open><summary>Replaced code</summary><p class='meta'>line 7 → 13</p><pre class='diff'><div class="r">-    if not CARD_RE.match(card[&quot;number&quot;]):</div><div class="r">-        raise ValueError(&quot;bad card number&quot;)</div><div class="a">+    number = card[&quot;number&quot;].replace(&quot; &quot;, &quot;&quot;)</div><div class="a">+    if not CARD_RE.match(number) or not luhn_ok(number):</div><div class="a">+        raise ValueError(&quot;invalid card number&quot;)</div></pre></details><details><summary>Diff</summary><pre class="diff"><div class="h">@@ -1,9 +1,16 @@ </div><div class=""> import re</div><div class=""> </div><div class=""> CARD_RE = re.compile(r&quot;^\d{12,19}$&quot;)</div><div class=""> </div><div class=""> </div><div class="a">+def luhn_ok(number):</div><div class="a">+    digits = [int(d) for d in number][::-1]</div><div class="a">+    total = sum(digits[0::2]) + sum(sum(divmod(d * 2, 10)) for d in digits[1::2])</div><div class="a">+    return total % 10 == 0</div><div class="a">+</div><div class="a">+</div><div class=""> def validate_card(card):</div><div class="r">-    if not CARD_RE.match(card[&quot;number&quot;]):</div><div class="r">-        raise ValueError(&quot;bad card number&quot;)</div><div class="a">+    number = card[&quot;number&quot;].replace(&quot; &quot;, &quot;&quot;)</div><div class="a">+    if not CARD_RE.match(number) or not luhn_ok(number):</div><div class="a">+        raise ValueError(&quot;invalid card number&quot;)</div><div class="">     return True</div></pre></details><details><summary>Source — File after this PR</summary><pre>import re
+
+CARD_RE = re.compile(r&quot;^\d{12,19}$&quot;)
+
+
+def luhn_ok(number):
+    digits = [int(d) for d in number][::-1]
+    total = sum(digits[0::2]) + sum(sum(divmod(d * 2, 10)) for d in digits[1::2])
+    return total % 10 == 0
+
+
+def validate_card(card):
+    number = card[&quot;number&quot;].replace(&quot; &quot;, &quot;&quot;)
+    if not CARD_RE.match(number) or not luhn_ok(number):
+        raise ValueError(&quot;invalid card number&quot;)
+    return True
+</pre></details></div><div class="file" id="f-tests-test-currency-py"><h3><span class="pill ADD">Added</span> <code>tests/test_currency.py</code></h3><p>New test file (16 lines). Defines <code>test_jpy_has_no_decimals</code>, <code>test_sgd</code>, <code>test_unknown_currency</code>.</p><details><summary>Diff</summary><pre class="diff"><div class="h">@@ -1,0 +1,16 @@ </div><div class="a">+import pytest</div><div class="a">+</div><div class="a">+from payments.currency import to_minor_units</div><div class="a">+</div><div class="a">+</div><div class="a">+def test_sgd():</div><div class="a">+    assert to_minor_units(12.34, &quot;SGD&quot;) == 1234</div><div class="a">+</div><div class="a">+</div><div class="a">+def test_jpy_has_no_decimals():</div><div class="a">+    assert to_minor_units(500, &quot;JPY&quot;) == 500</div><div class="a">+</div><div class="a">+</div><div class="a">+def test_unknown_currency():</div><div class="a">+    with pytest.raises(ValueError):</div><div class="a">+        to_minor_units(1, &quot;XXX&quot;)</div></pre></details><details><summary>Source — File after this PR</summary><pre>import pytest
+
+from payments.currency import to_minor_units
+
+
+def test_sgd():
+    assert to_minor_units(12.34, &quot;SGD&quot;) == 1234
+
+
+def test_jpy_has_no_decimals():
+    assert to_minor_units(500, &quot;JPY&quot;) == 500
+
+
+def test_unknown_currency():
+    with pytest.raises(ValueError):
+        to_minor_units(1, &quot;XXX&quot;)
+</pre></details></div><h2>Reviewer checklist</h2><ul><li>☐ Conflicts resolved, and the resolution keeps the target branch&#x27;s newer intent?</li><li>☐ Does the change match the PR title/description and linked ticket?</li><li>☐ Are new code paths covered by tests?</li><li>☐ Are error cases and edge inputs handled?</li><li>☐ Nothing still references the removed functions/classes?</li><li>☐ Config changes are safe for every environment (dev/UAT/prod)?</li></ul><h2>Existing PR comments</h2><ul><li><b>Arun Kumar</b> (<code>config/app.yaml</code>): Why 45s? Ops asked for 60 in INC-1042.</li></ul><h2>Appendix — Bitbucket endpoints called</h2><pre>200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/merge
+200  /rest/api/latest/application-properties
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/activities?start=0&amp;limit=100
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/commits?start=0&amp;limit=100
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/changes?withComments=false&amp;start=0&amp;limit=500
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/merge-base
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/diff/docs/getting-started.md?contextLines=5&amp;whitespace=&amp;withComments=false&amp;srcPath=docs%2Fsetup.md
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/diff/src/payments/currency.py?contextLines=5&amp;whitespace=&amp;withComments=false
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/diff/src/payments/validators.py?contextLines=5&amp;whitespace=&amp;withComments=false
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/diff/src/payments/service.py?contextLines=5&amp;whitespace=&amp;withComments=false
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/diff/config/app.yaml?contextLines=5&amp;whitespace=&amp;withComments=false
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/diff/tests/test_currency.py?contextLines=5&amp;whitespace=&amp;withComments=false
+200  /rest/api/latest/projects/PAY/repos/payments-service/pull-requests/42/diff/src/payments/legacy_export.py?contextLines=5&amp;whitespace=&amp;withComments=false
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/config/app.yaml?at=c0ffee11223344556677889900aabbccddeeff00
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/docs/getting-started.md?at=c0ffee11223344556677889900aabbccddeeff00
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/src/payments/service.py?at=c0ffee11223344556677889900aabbccddeeff00
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/src/payments/currency.py?at=c0ffee11223344556677889900aabbccddeeff00
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/src/payments/validators.py?at=c0ffee11223344556677889900aabbccddeeff00
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/src/payments/legacy_export.py?at=1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/config/app.yaml?at=1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/tests/test_currency.py?at=c0ffee11223344556677889900aabbccddeeff00
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/src/payments/service.py?at=1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/config/app.yaml?at=7f3e2d1c0b9a88776655443322110ffeeddccbba
+200  /rest/api/latest/projects/PAY/repos/payments-service/raw/src/payments/service.py?at=7f3e2d1c0b9a88776655443322110ffeeddccbba</pre></main></body></html>
